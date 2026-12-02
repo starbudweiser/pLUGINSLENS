@@ -169,7 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         window.title = windowTitle()
         model.retranslate()
         buildMenu()
-        UpdateEngine.shared.insertMenuItem()
+        UpdateEngine.shared.installAppMenuItem()
     }
 
     // MARK: Menus
