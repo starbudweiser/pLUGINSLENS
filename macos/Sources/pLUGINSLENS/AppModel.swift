@@ -275,11 +275,17 @@ final class AppModel {
         let P = r.plugin!
         if locked(P) || r === P.header { return }
         if !ask(L("Supprimer cet enregistrement ? Les enregistrements qui y font référence seront cassés.")) { return }
+        let next = tree?.neighbor(of: r)
         tree?.remove(r)
         Workspace.deleteRecord(r)
         setDirty(P, L("Supprimé {t} {label}", ["t": r.t, "label": label(r)]))
-        cur = nil
-        emptyDetail(L("Enregistrement supprimé."))
+        if let next {
+            showRecord(next)
+        } else {
+            cur = nil
+            tree?.deselect()
+            emptyDetail(L("Enregistrement supprimé."))
+        }
     }
 
     func deleteCurrent() {

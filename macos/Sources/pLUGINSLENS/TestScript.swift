@@ -42,13 +42,22 @@ enum TestScript {
             case "pick": model.pickRecord { r in FileHandle.standardError.write(Data("PICK: \(r.map { edid($0) } ?? "nil")\n".utf8)) }
             case "expand": if let P = model.active { model.tree?.expand(P) }
             case "deselect": model.tree?.outline.deselectAll(nil)
+            case "expandgroups": // ouvre tous les groupes visibles (de bas en haut, pour que les rangs restent valables)
+                if let o = model.tree?.outline {
+                    for row in stride(from: o.numberOfRows - 1, through: 0, by: -1) {
+                        if let it = o.item(atRow: row) as? TreeItem, case .group = it.kind { o.expandItem(it) }
+                    }
+                }
+            case "delete": model.deleteCurrent()
+            case "extend": // étend la sélection à la ligne suivante (sélection multiple)
+                if let o = model.tree?.outline, o.selectedRow >= 0 { o.selectRowIndexes(IndexSet(integer: o.selectedRow + 1), byExtendingSelection: true) }
             case "copy": model.copyRecords()
             case "paste": model.pasteRecords()
             case "active": if let P = model.ws.plugins.first(where: { $0.name == arg }) { model.active = P; model.status() }
             case "savecopy": if let P = model.active { model.saveCopy(P, to: URL(fileURLWithPath: arg)) }
             case "lang": model.settings.set("language", arg); I18n.setLang(LangChoice.resolve(arg)); model.retranslate()
             case "quit": NSApp.terminate(nil)
-            case "log": FileHandle.standardError.write(Data("SCRIPT: \(arg) | plugins=\(model.ws.plugins.map { "\($0.name)[\($0.all.count)\($0.dirty ? "*" : "")]" }) clip=\(model.clip.count) status=\(model.statusText) cur=\(model.cur.map { "\($0.t) \(edid($0))" } ?? "-")\n".utf8))
+            case "log": FileHandle.standardError.write(Data("SCRIPT: \(arg) | plugins=\(model.ws.plugins.map { "\($0.name)[\($0.all.count)\($0.dirty ? "*" : "")]" }) clip=\(model.clip.count) status=\(model.statusText) sel=\(model.tree?.outline.selectedRowIndexes.map(String.init).joined(separator: ",") ?? "-") detail=\(String(String(describing: model.detail).prefix(10))) cur=\(model.cur.map { "\($0.t) \(edid($0))" } ?? "-")\n".utf8))
             default: break
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { next() }

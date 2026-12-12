@@ -231,7 +231,23 @@ final class TreeController: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         outline.insertItems(at: IndexSet(integer: i + 1), inParent: parent, withAnimation: [])
     }
 
+    /// Enregistrement voisin d'une ligne : celui du dessous, sinon celui du dessus.
+    func neighbor(of r: Record) -> Record? {
+        guard let it = recordItems[ObjectIdentifier(r)] else { return nil }
+        let siblings = it.parent?.children ?? roots
+        guard let i = siblings.firstIndex(where: { $0 === it }) else { return nil }
+        return siblings[(i + 1)...].lazy.compactMap(\.record).first ?? siblings[..<i].reversed().lazy.compactMap(\.record).first
+    }
+
+    func deselect() {
+        suppressSelection = true
+        outline.deselectAll(nil)
+        suppressSelection = false
+    }
+
     func remove(_ r: Record) {
+        suppressSelection = true
+        defer { suppressSelection = false }
         guard let it = recordItems.removeValue(forKey: ObjectIdentifier(r)) else { return }
         if let parent = it.parent {
             guard var kids = parent.children, let i = kids.firstIndex(where: { $0 === it }) else { return }

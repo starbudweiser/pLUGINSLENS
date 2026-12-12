@@ -2,6 +2,16 @@
 
 Notes de version / release notes (EN + FR). Translations in IT and ES: see the Nexus Mods page.
 
+## 2.0.4
+
+**English**
+
+- After deleting a record, the record below it (or above, if it was the last) opens and is highlighted. No more highlighted row next to an empty detail pane.
+
+**Français**
+
+- Après la suppression d'un enregistrement, celui du dessous (ou du dessus, s'il était le dernier) s'ouvre et reste en surbrillance. Plus de ligne en surbrillance à côté d'un détail vide.
+
 ## 2.0.1
 
 **English**
