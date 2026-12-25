@@ -24,7 +24,7 @@ pLUGINSLENS is a lightweight plugin editor for the Mac: open several plugins, se
 - Add, clone or delete records and subrecords; copy and paste records between plugins.
 - Tools: **Where is it used?**, duplicate finder, compare two plugins, side-by-side record comparison with drag-to-copy fields.
 - Undo / redo, change log, lock a plugin to protect it, workspaces, session restore.
-- Changes are saved as a **copy**: your original plugin is never overwritten.
+- You save changes with **Save a copy…**. It suggests the original name: pick another name or folder to keep the original (macOS asks before replacing a file).
 - Interface in **English, French, Italian and Spanish** (follows your Mac's language; can be changed in the app).
 
 ### What's new in 1.3.1
@@ -62,6 +62,10 @@ A Mac with **Apple Silicon** (M1 or later), **macOS 15 Sequoia** or later. Nativ
 1. Download the zip from Nexus Mods (or from the GitHub releases) and unzip it.
 2. Move **pLUGINSLENS.app** to your **Applications** folder.
 
+### Documentation
+
+[User guide](docs/USER_GUIDE_EN.md) · [PDF guide (FR/EN)](docs/pLUGINSLENS-guide-FR-EN.pdf) · [PDF overview (FR/EN)](docs/pLUGINSLENS-presentation-FR-EN.pdf)
+
 ### How to use
 
 1. Drop one or more plugins on the window, or click **Open plugins**.
@@ -71,7 +75,7 @@ A Mac with **Apple Silicon** (M1 or later), **macOS 15 Sequoia** or later. Nativ
 
 ### Updates
 
-The app checks once a day whether a newer release exists on GitHub and offers to open the Nexus page, remind you later or skip that version. Nothing is downloaded or installed automatically. The full history is in [CHANGELOG.md](CHANGELOG.md).
+The app checks once a day whether a newer release exists on GitHub and offers to install it and relaunch, remind you later or skip that version. Nothing is downloaded or installed until you click. The full history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Build
 
@@ -120,7 +124,7 @@ pLUGINSLENS est un éditeur de plugins léger pour Mac : ouvrez plusieurs plugin
 - Ajouter, cloner ou supprimer des enregistrements et sous-enregistrements ; copier-coller des enregistrements entre plugins.
 - Outils : **Où est-il utilisé ?**, recherche de doublons, comparaison de deux plugins, comparaison côte à côte avec copie des champs par glisser.
 - Annuler / rétablir, journal des modifications, verrouillage d'un plugin, espaces de travail, restauration de session.
-- Les modifications sont enregistrées dans une **copie** : votre plugin d'origine n'est jamais écrasé.
+- Les modifications s'enregistrent avec **Enregistrer une copie…**. La fenêtre propose le nom d'origine : changez de nom ou de dossier pour garder l'original (macOS demande avant de remplacer un fichier).
 - Interface en **français, anglais, italien et espagnol** (suit la langue du Mac ; modifiable dans l'appli).
 
 ### Nouveautés de la 1.3.1
@@ -136,7 +140,7 @@ pLUGINSLENS est un éditeur de plugins léger pour Mac : ouvrez plusieurs plugin
 
 ### Mises à jour
 
-L'appli vérifie une fois par jour si une version plus récente existe sur GitHub et propose d'ouvrir la page Nexus, de rappeler plus tard ou d'ignorer cette version. Rien n'est téléchargé ni installé automatiquement. L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
+L'appli vérifie une fois par jour si une version plus récente existe sur GitHub et propose de l'installer puis de relancer, de la rappeler plus tard ou de l'ignorer. Rien n'est téléchargé ni installé sans votre clic. L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
 
 ### Captures d'écran
 
@@ -157,6 +161,10 @@ Un Mac **Apple Silicon** (M1 ou plus récent), **macOS 15 Sequoia** ou plus réc
 
 1. Téléchargez le zip sur Nexus Mods (ou dans les releases GitHub) et décompressez-le.
 2. Placez **pLUGINSLENS.app** dans votre dossier **Applications**.
+
+### Documentation
+
+[Guide de l'utilisateur](docs/GUIDE_UTILISATEUR.md) · [Guide PDF (FR/EN)](docs/pLUGINSLENS-guide-FR-EN.pdf) · [Présentation PDF (FR/EN)](docs/pLUGINSLENS-presentation-FR-EN.pdf)
 
 ### Utilisation
 
