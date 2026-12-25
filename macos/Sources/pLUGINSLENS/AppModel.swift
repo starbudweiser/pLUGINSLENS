@@ -176,14 +176,10 @@ final class AppModel {
     func mark(_ P: Plugin) { tree?.refreshPlugin(P) }
 
     func xrefWithMaster(_ t: Record, _ P: Plugin) -> UInt32? {
-        var x = ws.xref(t, P)
-        if case .need(let need) = x {
-            if !ask(L("Ajouter {need} comme maître de {name} ?", ["need": need, "name": P.name])) { return nil }
-            Workspace.addMaster(P, need)
-            x = ws.xref(t, P)
-        }
-        if case .id(let i) = x { return i }
-        return nil
+        var warn: [String] = []
+        let id = ws.xrefAddingMaster(t, P, &warn)
+        if !warn.isEmpty { alert(warn.joined(separator: "\n\n")) }
+        return id
     }
 
     func addEntries(_ fl: Record, _ recs: [Record]) {

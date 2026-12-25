@@ -28,7 +28,8 @@ public struct PasteResult {
     public var groups: [GroupNode] = []
 }
 
-public typealias ClipItem = (node: Record, plugin: Plugin)
+/// `masters` : maîtres du plugin source au moment de la copie (ils peuvent changer avant le collage).
+public typealias ClipItem = (node: Record, plugin: Plugin, masters: [String])
 
 public final class Workspace {
     public var plugins: [Plugin] = []
@@ -55,8 +56,11 @@ public final class Workspace {
         return byId(Q, (UInt32(truncatingIfNeeded: Q.masters.count) << 24 | (id & 0xFFFFFF)))
     }
 
-    public static func remapId(_ Q: Plugin, _ v: UInt32, _ P: Plugin) -> Remap {
-        let o = origin(Q, v), obj = v & 0xFFFFFF
+    public static func remapId(_ Q: Plugin, _ v: UInt32, _ P: Plugin) -> Remap { remapId(origin(Q, v), v, P) }
+
+    /// `o` : plugin d'origine du FormID `v`, à renuméroter pour `P`.
+    static func remapId(_ o: String, _ v: UInt32, _ P: Plugin) -> Remap {
+        let obj = v & 0xFFFFFF
         if lc(o) == lc(P.name) { return .id(UInt32(truncatingIfNeeded: P.masters.count) << 24 | obj) }
         for (j, m) in P.masters.enumerated() where lc(m) == lc(o) {
             return .id(UInt32(truncatingIfNeeded: j) << 24 | obj)
@@ -110,6 +114,16 @@ public final class Workspace {
         }
         Workspace.addMaster(P, o)
         return true
+    }
+
+    /// FormID de `t` tel que `P` doit l'écrire. Ajoute le maître manquant avec les mêmes contrôles que les FormLists
+    /// (plugin composé de FormLists, pas de maîtres circulaires) et la même question. nil : refusé ou impossible.
+    public func xrefAddingMaster(_ t: Record, _ P: Plugin, _ warn: inout [String]) -> UInt32? {
+        if case .id(let i) = xref(t, P) { return i }
+        guard case .need(let o) = xref(t, P) else { return nil }
+        var no = Set<String>()
+        guard ensureMaster(P, o, &warn, &no), case .id(let i) = xref(t, P) else { return nil }
+        return i
     }
 
     // MARK: FormID libres
@@ -311,14 +325,14 @@ public final class Workspace {
             if let p = r.plugin, r !== p.header, topOf(r) != nil { return true }
             return false
         }
-        return (ok.map { (cloneNode($0) as! Record, $0.plugin!) }, recs.count - ok.count)
+        return (ok.map { (cloneNode($0) as! Record, $0.plugin!, $0.plugin!.masters) }, recs.count - ok.count)
     }
 
     public func pasteRecords(_ P: Plugin, _ clip: [ClipItem]) -> PasteResult {
         var res = PasteResult()
         var no = Set<String>()
         let m0 = P.masters.count
-        for (c, Q) in clip {
+        for (c, Q, qm) in clip {
             if Q !== P && c.t != "FLST" {
                 let msg = L("Seules les FormLists peuvent être collées dans un autre plugin. Les autres types contiennent des références impossibles à renuméroter sans connaître leur structure. Dans le même plugin, tous les types fonctionnent.")
                 if !res.warn.contains(msg) { res.warn.append(msg) }
@@ -326,18 +340,19 @@ public final class Workspace {
             }
             let x = cloneNode(c) as! Record
             x.plugin = P
-            if Q !== P {
-                for s in x.subs where s.t == "LNAM" && s.d.count == 4 {
-                    let v = lnam(s)!
-                    var m = Workspace.remapId(Q, v, P)
-                    if case .need(let o) = m {
-                        if !ensureMaster(P, o, &res.warn, &no) {
-                            s.bad = true
-                            continue
-                        }
-                        m = Workspace.remapId(Q, v, P)
-                    }
-                    if case .id(let i) = m { s.d = p32(i) }
+            // Renuméroter aussi quand le plugin source a gagné ou perdu un maître depuis la copie
+            if Q !== P || qm != P.masters {
+                let refs = x.subs.filter { $0.t == "LNAM" && $0.d.count == 4 }.map { s -> (Sub, UInt32, String) in
+                    let v = lnam(s)!, i = Int(v >> 24)
+                    return (s, v, i < qm.count ? qm[i] : Q.name)
+                }
+                // D'abord tous les maîtres manquants : en ajouter un renumérote les enregistrements propres à P,
+                // donc les entrées ne sont calculées qu'ensuite.
+                for (s, v, o) in refs {
+                    if case .need(let need) = Workspace.remapId(o, v, P), !ensureMaster(P, need, &res.warn, &no) { s.bad = true }
+                }
+                for (s, v, o) in refs where !s.bad {
+                    if case .id(let i) = Workspace.remapId(o, v, P) { s.d = p32(i) }
                 }
             }
             x.subs = x.subs.filter { !$0.bad }

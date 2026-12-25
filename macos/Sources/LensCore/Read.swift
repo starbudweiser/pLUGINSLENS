@@ -17,7 +17,7 @@ public func glabel(_ g: GroupNode) -> String {
     } else {
         v = String(Int32(bitPattern: u32s(g.label, 0)))
     }
-    let name = gt < GROUP_TYPES.count ? GROUP_TYPES[gt] : "GroupNode"
+    let name = gt < GROUP_TYPES.count ? GROUP_TYPES[gt] : "Group"
     return "\(name) \(v)"
 }
 

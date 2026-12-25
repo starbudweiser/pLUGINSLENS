@@ -117,7 +117,6 @@ let translations: [String: [String]] = [
     "EditorID, FormID ou type": ["EditorID, FormID or type", "EditorID, FormID o tipo", "EditorID, FormID o tipo"],
     "Saisissez une recherche…": ["Type a search…", "Digita una ricerca…", "Escribe una búsqueda…"],
     "Recherche dans tous les plugins ouverts.": ["Searches all open plugins.", "Cerca in tutti i plugin aperti.", "Busca en todos los plugins abiertos."],
-    "Ajouter {need} comme maître de {name} ?": ["Add {need} as a master of {name}?", "Aggiungere {need} come master di {name}?", "¿Añadir {need} como máster de {name}?"],
     "Ajouter {o} comme maître de {name} ?": ["Add {o} as a master of {name}?", "Aggiungere {o} come master di {name}?", "¿Añadir {o} como máster de {name}?"],
     " ({dup} déjà dans la liste)": [" ({dup} already in the list)", " ({dup} già nell'elenco)", " ({dup} ya en la lista)"],
     "Modifié {t} dans {label}": ["Modified {t} in {label}", "Modificato {t} in {label}", "Modificado {t} en {label}"],

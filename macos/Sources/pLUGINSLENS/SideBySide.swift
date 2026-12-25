@@ -90,6 +90,8 @@ struct SideBySideView: View {
         }
         .background(Socle.C.surface)
         .overlay(Rectangle().stroke(Socle.C.border, lineWidth: 1))
+        // Les champs gardent leur texte : les recréer quand A, B ou un champ copié change
+        .id(sbs.rev)
     }
 
     @ViewBuilder

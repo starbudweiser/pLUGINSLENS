@@ -193,6 +193,48 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(edid(P.all.last!), "KwA_copy")
     }
 
+    func testCollerFormListAvecMaitreAjoute() throws {
+        let ws = Workspace()
+        func fl(_ id: UInt32, _ e: String, _ refs: [UInt32]) -> Bytes {
+            grup("FLST", [rec("FLST", id: id, [sub("EDID", cstr(e))] + refs.map { sub("LNAM", p32($0)) })])
+        }
+        let P = try loadPlugin(name: "a.esp", data: makePlugin(kywd: false, extra: [fl(0x801, "LA", [])]))
+        // LB référence d'abord un enregistrement de a.esp, puis un de c.esm (pas encore maître de a.esp)
+        let Q = try loadPlugin(name: "b.esp", data: makePlugin(masters: ["a.esp", "c.esm"], kywd: false,
+                                                               extra: [fl(0x0200_0900, "LB", [0x801, 0x0100_0123])]))
+        ws.plugins = [P, Q]
+        let r = ws.pasteRecords(P, ws.copyRecords([Q.all[1]]).items)
+        XCTAssertEqual(r.n, 1)
+        XCTAssertEqual(P.masters, ["c.esm"])
+        // les enregistrements de a.esp sont passés à l'index 1 : la première entrée doit suivre
+        XCTAssertEqual(ws.flEntries(P.all.last!).compactMap(lnam), [0x0100_0801, 0x0000_0123])
+    }
+
+    func testCollerApresAjoutDeMaitre() throws {
+        let ws = Workspace()
+        let l = grup("FLST", [rec("FLST", id: 0x801, [sub("EDID", cstr("LA")), sub("LNAM", p32(0x801))])])
+        let P = try loadPlugin(name: "a.esp", data: makePlugin(kywd: false, extra: [l]))
+        ws.plugins = [P]
+        let clip = ws.copyRecords([P.all[1]]).items
+        Workspace.addMaster(P, "Skyrim.esm")
+        _ = ws.pasteRecords(P, clip)
+        XCTAssertEqual(ws.flEntries(P.all.last!).compactMap(lnam), [0x0100_0801])
+    }
+
+    func testPasDeMaitreHorsFormLists() throws {
+        let ws = Workspace()
+        var asked = 0, warn: [String] = []
+        ws.confirm = { _ in asked += 1; return true }
+        let P = try loadPlugin(name: "a.esp", data: makePlugin())  // contient des KYWD
+        let Q = try loadPlugin(name: "b.esp", data: makePlugin())
+        ws.plugins = [P, Q]
+        XCTAssertNil(ws.xrefAddingMaster(Q.all[1], P, &warn))
+        XCTAssertEqual(warn.count, 1)
+        XCTAssertEqual(asked, 0)
+        XCTAssertTrue(P.masters.isEmpty)
+        XCTAssertEqual(ws.xrefAddingMaster(P.all[1], P, &warn), 0x801)
+    }
+
     func testFixHedr() throws {
         let P = try loadPlugin(name: "a.esp", data: makePlugin())
         Workspace.fixHedr(P)
